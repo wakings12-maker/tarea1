@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TechSupport AI — Next.js 16
 
-## Getting Started
+Interfaz de asistente web para soporte técnico. Incluye respuestas locales de demostración y una Server Action para el formulario de contacto.
 
-First, run the development server:
+## Requisitos
+- Node.js 20.9 o superior (recomendado: versión LTS vigente compatible con Next 16)
+- npm
 
+## Instalación
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+Abre http://localhost:3000
+
+## Estructura
+```text
+app/
+  actions.ts              # Server Action del formulario
+  globals.css
+  layout.tsx
+  page.tsx
+components/
+  chat-interface.tsx      # Estado del chat y respuestas demo
+  chat-message.tsx        # Mensaje reutilizable (props tipadas)
+  chat-sidebar.tsx        # Barra lateral reutilizable (props tipadas)
+  contact-form.tsx        # Formulario conectado a Server Action
+  ui/
+    button.tsx
+    input.tsx
+    textarea.tsx
+lib/
+  utils.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Conectar un modelo de IA
+El punto de sustitución está en `components/chat-interface.tsx`, en `getDemoReply()` y en `sendMessage()`. Crea una ruta servidor, por ejemplo `app/api/chat/route.ts`, que reciba el historial y consulte el proveedor de IA desde el servidor. Después reemplaza la respuesta local por un `fetch("/api/chat", ...)` desde el cliente.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+No coloques claves API en componentes cliente ni en variables `NEXT_PUBLIC_*`. Usa una variable privada como `OPENAI_API_KEY` en `.env.local` y valida la entrada en el servidor.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Server Action
+`app/actions.ts` contiene `contactSupportAction`. Valida correo y descripción en el servidor. Actualmente solo registra el caso en consola en modo demo; sustituye ese bloque por persistencia en una base de datos o integración con tu mesa de ayuda.
 
-## Learn More
+## Componentes reutilizables
+- `ChatSidebar`: recibe `conversations`, `onNewChat`, `onSelect`, `mobileOpen`, `onClose`.
+- `ChatMessage`: recibe un `message` tipado.
+- `Button`, `Input`, `Textarea`: componentes UI reutilizables con props tipadas.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Verificación
+```bash
+npm run lint
+npm run build
+```
